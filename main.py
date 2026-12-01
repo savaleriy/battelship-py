@@ -4,6 +4,8 @@
 import argparse
 
 from battleship.bots import HuntBot, MyBot, ParityBot, RandomBot
+from battleship.bots.bob import Bob
+from battleship.bots.fair_bot import FairBot
 from battleship.exporter import write_replay
 from battleship.recorder import Recorder
 from battleship.simulator import play_series, print_series
@@ -13,6 +15,8 @@ BOTS = {
     "HuntBot": HuntBot,
     "ParityBot": ParityBot,
     "MyBot": MyBot,
+    "Bob": Bob,
+    "FairBot": FairBot,
 }
 
 # Bots the benchmark compares against. MyBot is the student's working copy, so it
