@@ -37,11 +37,11 @@ build:
 
 # Generate the replay JSON the viewer loads.
 data:
-	$(PYTHON) main.py --bot $(BOT) --opponent $(OPPONENT) --games $(GAMES) --seed $(SEED) --export-json $(REPLAY)
+	"$(PYTHON)" main.py --bot $(BOT) --opponent $(OPPONENT) --games $(GAMES) --seed $(SEED) --export-json $(REPLAY)
 
 # Serve the built viewer (run make build first).
 server:
-	$(PYTHON) -m http.server $(PORT) --directory $(VIEWER_DIST)
+	"$(PYTHON)" -m http.server $(PORT) --directory $(VIEWER_DIST)
 
 # Start the Angular dev server at http://localhost:4200.
 dev:
@@ -49,4 +49,4 @@ dev:
 
 # Remove build outputs, caches and local artifacts.
 clean:
-	$(PYTHON) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in [pathlib.Path('web/dist'), pathlib.Path('web/.angular'), pathlib.Path('build'), pathlib.Path('.ruff_cache')]]; [p.unlink(missing_ok=True) for p in pathlib.Path('.').glob('web-viewer*.png')]; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"
+	"$(PYTHON)" -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in [pathlib.Path('web/dist'), pathlib.Path('web/.angular'), pathlib.Path('build'), pathlib.Path('.ruff_cache')]]; [p.unlink(missing_ok=True) for p in pathlib.Path('.').glob('web-viewer*.png')]; [shutil.rmtree(p, ignore_errors=True) for p in pathlib.Path('.').rglob('__pycache__')]"

@@ -2,12 +2,53 @@
 
 Игровой движок игры «Морской бой» и фреймворк для разработки ботов, используемые в лабораторной работе. Краткое руководство по написанию бота — в [BOT_GUIDE.md](BOT_GUIDE.md).
 
+## Быстрый старт
+
+Из корня репозитория (в Linux/WSL — `python3`, в Windows — `python`):
+
+```bash
+python3 main.py --bot ParityBot --games 100 --seed 42
+```
+
+Должны появиться две строки — против RandomBot и HuntBot (сам с собой ParityBot не играет). Это значит, что движок и боты работают.
+
+Свой бот лежит в `battleship/bots/my_bot.py` (класс `MyBot`):
+
+```bash
+python3 main.py --bot MyBot --games 100 --seed 42
+```
+
+Серия двух конкретных ботов и повтор для просмотрщика:
+
+```bash
+python3 main.py --bot Kozhemyachenko_Bot --opponent Berdnikov_Bot --games 200 --seed 7 \
+  --export-json web/public/data/latest.json
+```
+
+Турнир между всеми студенческими ботами (быстрый прогон):
+
+```bash
+python3 main.py --tournament --games 3 --seed 1
+```
+
+Просмотрщик повторов:
+
+```bash
+make data      # демо-повтор ParityBot vs HuntBot
+make build     # Angular (нужен Node.js; в WSL — Linux-node, см. ниже)
+make server    # http://localhost:8000
+```
+
+`make` необязателен и в Windows не входит в систему; без него — прямые команды в разделе [«Средство просмотра повторов»](#средство-просмотра-повторов), блок «Без make».
+
 ## Требования
 
 - **Python 3.11 или новее** (рекомендуется 3.12). Движок, боты и интерфейс командной строки используют только стандартную библиотеку, поэтому `pip install` не требуется.
-- **Node.js 22.12+ и npm** — только если требуется собрать средство просмотра повторов на Angular. Для лабораторной работы с ботами Node.js не нужен.
+- **Node.js 22.22.3+, 24.15+ (LTS) или 26+** и npm — только если требуется собрать средство просмотра повторов на Angular. Рекомендуется LTS 24. Для лабораторной работы с ботами Node.js не нужен.
 - **GNU Make** — необязательно. Для каждой цели make ниже приведена эквивалентная прямая команда.
 - Современный браузер для средства просмотра повторов. Git требуется только для клонирования или обновления репозитория.
+
+На Windows 10 (22H2) и 11 всё ставится через `winget` из App Installer; PowerShell 5.1 достаточно. GNU Make в Windows не входит в систему — цели `make ...` необязательны, прямые команды приведены ниже.
 
 ## Настройка окружения
 
@@ -27,14 +68,17 @@ winget --version
 # Python 3.12 (для лабораторной работы требуется версия 3.11 или новее).
 winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
 
-# Текущая версия Node.js; npm входит в состав Node.js.
-winget install -e --id OpenJS.NodeJS --accept-package-agreements --accept-source-agreements
+# Node.js LTS (24.x) — рекомендуется, особенно на Windows 10; npm входит в состав Node.js.
+winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
 
-# Вместо неё можно установить версию LTS:
-# winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
+# Вместо LTS можно поставить текущую версию (26.x):
+# winget install -e --id OpenJS.NodeJS --accept-package-agreements --accept-source-agreements
 
 # Git — только для клонирования или обновления репозитория.
 winget install -e --id Git.Git --accept-package-agreements --accept-source-agreements
+
+# GNU Make — необязательно, но с ним короче (make build/data/server).
+winget install -e --id ezwinports.make --accept-package-agreements --accept-source-agreements
 
 # uv — необязательный менеджер окружений Python.
 winget install -e --id astral-sh.uv --accept-package-agreements --accept-source-agreements
@@ -43,7 +87,7 @@ winget install -e --id astral-sh.uv --accept-package-agreements --accept-source-
 Чтобы установить три обязательных инструмента одним циклом:
 
 ```powershell
-$tools = @("Python.Python.3.12", "OpenJS.NodeJS", "Git.Git")
+$tools = @("Python.Python.3.12", "OpenJS.NodeJS.LTS", "Git.Git")
 foreach ($tool in $tools) {
     winget install --exact --id $tool --accept-package-agreements --accept-source-agreements
 }
@@ -54,9 +98,19 @@ foreach ($tool in $tools) {
 ```powershell
 python --version
 node --version
-npm --version
+npm.cmd --version   # или npm, если разрешили .ps1-скрипты (см. ниже)
 git --version
 ```
+
+### PowerShell: npm и скрипты
+
+PowerShell на Windows 10 по умолчанию запрещает `.ps1`-скрипты. В PATH от Node.js есть `npm.ps1`, поэтому команда `npm` может упасть с ошибкой «выполнение сценариев отключено в этой системе». Разрешите скрипты для текущего окна:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Это действует только на это окно PowerShell. Без изменения политики вызывайте `npm.cmd` вместо `npm` — так же работают `npm.cmd install` и `npm.cmd run build`. Цели `make` этого не требуют: `make` запускает npm через `cmd`, а не через PowerShell. Та же настройка нужна для активации `.\.venv\Scripts\Activate.ps1` (см. ниже).
 
 `npm` поставляется вместе с Node.js, поэтому отдельно устанавливать его не нужно. Если команда `python` открывает Microsoft Store, отключите псевдонимы `python.exe` и `python3.exe` в разделе **Параметры > Приложения > Дополнительные параметры приложений > Псевдонимы выполнения приложений**. Пакет Python из winget представляет собой полноценный интерпретатор, тогда как псевдоним Microsoft Store им не является.
 
@@ -87,6 +141,8 @@ source .venv/bin/activate
 
 Если версия `python3` ниже 3.11, используйте `python3.12` вместо `python3`.
 
+В WSL ставьте Node **внутри WSL** (`nvm`, пакет из дистрибутива или локальный архив) и добавьте `bin` в `PATH`. Node/npm, установленные в Windows, видны в WSL как `/mnt/c/...` и не работают с путями `\\wsl.localhost`: `npm install` падает с `EPERM`/`EISDIR`.
+
 ### Использование uv (необязательно)
 
 Если установлен [uv](https://docs.astral.sh/uv/), он может создать то же окружение на основе файла `.python-version`:
@@ -97,31 +153,105 @@ uv sync
 
 Затем активируйте `.venv`, как описано выше, или добавляйте к командам префикс `uv run`, например: `uv run python main.py --bot MyBot --games 10 --seed 42`.
 
-## Проверка настройки
+## Как проверить, что всё работает
 
-Запустите короткую серию из корня репозитория:
+В Windows замените `python3` на `python`. Клонируйте репозиторий в короткий путь (`C:\dev\battleship-py`): у Angular глубокие `node_modules`, и при выключенных длинных путях npm может упасть с `ENAMETOOLONG`.
+
+1. **Python и синтаксис.** Нужен Python 3.11+, сторонних пакетов нет:
+
+   ```bash
+   python3 --version
+   python3 -m compileall -q battleship main.py   # без вывода — всё импортируется
+   ```
+
+2. **Движок и эталонные боты.** Короткая серия из корня репозитория:
+
+   ```bash
+   python3 main.py --bot ParityBot --games 100 --seed 42
+   ```
+
+   Будет две строки `vs RandomBot / HuntBot` (эталонный бот не играет сам с собой; для `MyBot` и студенческих ботов — три, включая `ParityBot`) с числом побед и средним числом выстрелов. `invalid shots` печатается только если они есть; в норме их 0.
+
+3. **Студенческие боты.** Любое имя из таблицы ниже:
+
+   ```bash
+   python3 main.py --bot Belinskaya_Bot --games 100 --seed 42
+   ```
+
+4. **Два бота между собой.** При том же `--seed` серия воспроизводится:
+
+   ```bash
+   python3 main.py --bot Litosov_Bot --opponent Tereshchenko_Bot --games 100 --seed 7
+   ```
+
+5. **Турнир.** Быстрый круговой прогон (все пары по 3 партии):
+
+   ```bash
+   python3 main.py --tournament --games 3 --seed 1
+   ```
+
+   В конце печатается таблица `place / bot / wins / losses / avg shots / invalid`. Полный турнир — `--games 100`.
+
+6. **Просмотрщик.** Сборка и запуск:
+
+   ```bash
+   make data
+   make build      # заканчивается строкой «Application bundle generation complete»
+   make server     # откройте http://localhost:8000
+   ```
+
+   На странице должен загрузиться повтор `ParityBot vs HuntBot`: лента пяти этапов, поля и статистика серии. Dev-режим: `make dev` → http://localhost:4200.
+
+7. **WSL.** `which npm` должен указывать на Linux-путь (`/home/...` или `/usr/...`), а не на `/mnt/c/...`: Windows-npm не умеет работать с путями `\\wsl.localhost` и падает на `npm install`.
+
+8. **Make.** `make help` показывает доступные команды и интерпретатор Python, который они используют.
+
+## Лабораторная
+
+В Windows замените `python3` на `python`.
+
+1. Отредактируйте [battleship/bots/my_bot.py](battleship/bots/my_bot.py) — класс `MyBot`, методы `place_ships` и `choose_shot`.
+2. Быстрая серия против одного соперника (и повтор для просмотрщика):
+
+   ```bash
+   python3 main.py --bot MyBot --opponent RandomBot --games 100 --seed 42 \
+     --export-json web/public/data/latest.json
+   ```
+
+3. Зачётная серия — не меньше **70 %** побед против каждого эталонного бота:
+
+   ```bash
+   python3 main.py --bot MyBot --games 1000 --seed 42
+   ```
+
+   Без `--opponent` бот играет против всех трёх эталонных; `invalid shots` в выводе быть не должно (в норме их 0).
+
+Одно и то же значение `--seed` воспроизводит одну и ту же серию. Первый ход в каждой партии случайный, но в серии поровну: каждый бот начинает половину партий — иначе первый ход давал бы одному из двух сильных ботов систематическое преимущество. Во время итераций задавайте небольшое значение `--games`, а для окончательного результата — 1000. Пять этапов и целевой показатель 70 % — в [описании лабораторной](https://github.com/savaleriy/tusur-isit-informatics/blob/main/docs/06-lab-game/Battleship.md) и в `web/src/app/lab-stages.ts`; в [BOT_GUIDE.md](BOT_GUIDE.md) разобран первый бот.
+
+## Турнир
+
+Круговой турнир между студенческими ботами запускается тем же `main.py`:
 
 ```bash
-python main.py --bot MyBot --opponent RandomBot --games 10 --seed 42 --export-json web/public/data/latest.json
-
+python3 main.py --tournament --games 100 --seed 42
 ```
 
-Вывод начинается со строки `games=10` и содержит по одной строке на каждого бота: число побед, долю побед, среднее число выстрелов до победы и число некорректных выстрелов. Если Python не может импортировать пакет `battleship`, вы находитесь не в корне репозитория.
+По умолчанию играют все боты из `STUDENT_BOTS` (сейчас семь): каждая пара — серия из `--games` партий. В конце печатается таблица:
 
-## Эксперименты и сравнительное тестирование
+```text
+place  bot                     wins  losses  avg shots  invalid
+    1  ...                        ...     ...        ...      ...
+```
 
-Отредактируйте файл [battleship/bots/my_bot.py](battleship/bots/my_bot.py), затем выполните:
+Места — по числу побед, при равенстве — по среднему числу выстрелов за партию (меньше лучше). `--seed` делает турнир воспроизводимым. Для быстрой проверки ставьте `--games 3`–`20`; полный прогон на 100 партий занимает несколько минут.
+
+Выбрать участников:
 
 ```bash
-# Быстрая проверка против одного соперника.
-python main.py --bot MyBot --opponent RandomBot --games 100 --seed 42 --export-json web/public/data/latest.json
-
-# Сравнительное тестирование против RandomBot, HuntBot и ParityBot.
-python main.py --bot MyBot --games 1000 --seed 42 --export-json web/public/data/latest.json
-
+python3 main.py --tournament --tournament-bots Belinskaya_Bot Litosov_Bot --games 200 --seed 7
 ```
 
-Одно и то же значение `--seed` должно воспроизводить одну и ту же серию. Во время итераций задавайте небольшое значение `--games`, а для окончательного результата используйте 1000. Пять этапов и целевой показатель 70 % описаны в [note.md](note.md#lab-stages); в [BOT_GUIDE.md](BOT_GUIDE.md) разобран первый бот.
+`--tournament` — отдельный режим: он не сочетается с `--bot`, `--opponent` и `--export-json`. `--tournament-bots` без `--tournament` — ошибка.
 
 ## Использование make (необязательно)
 
@@ -150,13 +280,38 @@ make data PYTHON=.venv/Scripts/python.exe
 
 | Параметр | Назначение |
 | - | - |
-| `--bot NAME` | бот, для которого выполняется тестирование; по умолчанию ParityBot |
-| `--opponent NAME` | единственный соперник; если параметр не указан, используются все эталонные боты |
-| `--games N` | число партий в серии; по умолчанию 1000 |
+| `--bot NAME` | бот для серии; по умолчанию ParityBot (не используется с `--tournament`) |
+| `--opponent NAME` | единственный соперник вместо трёх эталонных |
+| `--games N` | число партий в серии; по умолчанию 1000, для `--tournament` — 100 |
 | `--seed N` | зерно генератора случайных чисел для воспроизводимости |
 | `--export-json PATH` | сохранить повтор (требуется `--opponent`) |
+| `--tournament` | круговой турнир между студенческими ботами |
+| `--tournament-bots BOT ...` | участники турнира (по умолчанию все студенческие) |
 
-Эталонные боты: RandomBot, HuntBot и ParityBot.
+Имена для `--bot`, `--opponent` и `--tournament-bots` — из таблицы ниже. По умолчанию `--bot ParityBot`, `--games 1000` (в турнире — 100). `--tournament` не сочетается с `--bot`, `--opponent` и `--export-json`.
+
+## Боты
+
+| Класс | Файл | Кто |
+| - | - | - |
+| `RandomBot`, `HuntBot`, `ParityBot` | `random_bot.py`, `hunt_bot.py`, `parity_bot.py` | эталонные боты, по ним считается гейт 70 % |
+| `MyBot` | `battleship/bots/my_bot.py` | шаблон студента — редактируйте его |
+| `Litosov_Bot` | `litosov_bot.py` | Литосов Даниил |
+| `Tereshchenko_Bot` | `tereshchenko_bot.py` | Терещенко Иван |
+| `Belinskaya_Bot` | `belinskaya_bot.py` | Белинская Олеся |
+| `Napuda_Bot` | `napuda_bot.py` | Напуда Даниил |
+| `Kozhemyachenko_Bot` | `kozhemyachenko_bot.py` | Кожемяченко Даниил |
+| `Berdnikov_Bot` | `berdnikov_bot.py` | Бердников Александр |
+| `Vedernikov_Bot` | `vedernikov_bot.py` | Ведерников Дмитрий |
+
+Команда без `--opponent` сравнивает выбранного бота с тремя эталонными, с `--opponent` — играет одну серию с указанным ботом:
+
+```bash
+python3 main.py --bot Belinskaya_Bot --games 1000 --seed 42
+python3 main.py --bot Kozhemyachenko_Bot --opponent Berdnikov_Bot --games 200 --seed 7
+```
+
+`--tournament` без `--tournament-bots` берёт всех студенческих ботов из таблицы; `--tournament-bots` выбирает подмножество.
 
 ## Средство просмотра повторов
 
@@ -184,6 +339,8 @@ cd ..
 python -m http.server 8000 --directory web/dist/battleship-viewer/browser
 ```
 
+В PowerShell, если `npm` блокируется политикой выполнения, замените его на `npm.cmd` (`npm.cmd install`, `npm.cmd run build`) или выполните `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+
 Откройте http://localhost:8000. Команда `make data` записывает демонстрационную партию ParityBot против HuntBot; чтобы просмотреть собственного бота, экспортируйте его в тот же путь:
 
 ```bash
@@ -192,7 +349,7 @@ python main.py --bot MyBot --opponent ParityBot --games 10 --seed 42 --export-js
 
 После экспорта нового повтора выполните `make build` ещё раз, чтобы новый файл JSON попал в `web/dist`, или используйте `make dev` / `npm start`, которые напрямую раздают каталог `web/public` по адресу http://localhost:4200.
 
-Полное описание средства просмотра, включая пять этапов, приведено в [note.md](note.md#replay-viewer).
+Описания пяти этапов с подсказками лежат в `web/src/app/lab-stages.ts`; их же показывает лента этапов в просмотрщике.
 
 ## Структура проекта
 
@@ -205,19 +362,18 @@ battleship/
 - recorder.py   # записывает партии для повторов
 - exporter.py   # сохраняет повтор в формате JSON
 - simulator.py  # play_series — статистика серии
-- bots/         # стандартные боты и шаблон my_bot.py
+- bots/         # эталонные боты, шаблон my_bot.py и боты студентов
 web/            # средство просмотра повторов на Angular и пять этапов лабораторной работы
 main.py         # интерфейс командной строки
 README.md       # этот файл
-BOT_GUIDE.md    # краткое руководство по написанию бота
-note.md         # полное руководство для студентов
+BOT_GUIDE.md   # краткое руководство по написанию бота
 ```
 
 ## Заметки для сопровождающих
 
 ### Стартовый вариант и учебные примеры
 
-Репозиторий поставляется со стартовым вариантом для студентов, не содержащим готового бота в каталоге `battleship/bots/`: файл `battleship/bots/my_bot.py` предназначен для редактирования студентом, а остальные боты являются соперниками, используемыми в лабораторной работе. Два примера в [note.md](note.md#example-1-hunting-only-bot) представляют собой специально подобранные учебные примеры. Не следует копировать их в `my_bot.py` распространяемого стартового варианта, а также добавлять в репозиторий другие полные решения или повторы с решениями.
+Репозиторий поставляется со стартовым вариантом для студентов, не содержащим готового бота в каталоге `battleship/bots/`: файл `battleship/bots/my_bot.py` предназначен для редактирования студентом, а остальные боты являются соперниками, используемыми в лабораторной работе. Примеры в [BOT_GUIDE.md](BOT_GUIDE.md) — специально подобранные учебные примеры. Не следует копировать их в `my_bot.py` распространяемого стартового варианта, а также добавлять в репозиторий другие полные решения или повторы с решениями.
 
 ### Стандартные боты
 
@@ -256,13 +412,15 @@ note.md         # полное руководство для студентов
 
 ### Ручные проверки
 
-Репозиторий не содержит автоматизированного набора тестов. Проверяйте изменения с помощью короткой серии:
+Репозиторий не содержит автоматизированного набора тестов. Проверяйте изменения так:
 
 ```bash
-# Запустить короткую серию.
-python main.py --bot ParityBot --opponent HuntBot --games 10 --seed 42
-# Проверить соблюдение стиля Python.
-ruff check .
+# Синтаксис и импорты (всегда доступно, без зависимостей).
+python3 -m compileall -q battleship main.py
+# Короткая серия.
+python3 main.py --bot ParityBot --opponent HuntBot --games 10 --seed 42
 # Собрать приложение просмотра на Angular.
 make build
+# Необязательно: стиль Python, если установлен ruff.
+ruff check .
 ```

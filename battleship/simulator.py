@@ -17,7 +17,15 @@ def play_series(
     seed: int | None = None,
     recorder: Recorder | None = None,
 ) -> dict:
-    """Play ``games`` matches between two bot classes, alternating who goes first.
+    """Play ``games`` matches between two bot classes.
+
+    The first move is randomized but balanced across the series: the order of
+    starting seats is shuffled, and for an even number of games each seat starts
+    exactly half of them. With two equally strong bots (for example two
+    perfect-information ones) the starting seat decides the game, so a plain
+    alternation would give a systematic advantage and a plain coin flip can
+    easily land 14:6 in a 20-game series. The shuffle is drawn from ``seed``, so
+    a series stays reproducible.
 
     Returns a dict with win rates and the average number of shots each bot needed
     to win (an important secondary metric for the lab). If ``recorder`` is given,
@@ -43,8 +51,13 @@ def play_series(
     total_shots: list[list[int]] = [[], []]
     invalid_shots = [0, 0]
 
+    starts = [0] * (games // 2) + [1] * (games // 2)
+    if games % 2:
+        starts.append(rng.randrange(2))
+    rng.shuffle(starts)
+
     for g in range(games):
-        first = g % 2
+        first = starts[g]
         p0 = bot0(name0, seed=rng.getrandbits(31))
         p1 = bot1(name1, seed=rng.getrandbits(31))
         game = BattleshipGame(Map(), p0, p1, recorder=recorder)
