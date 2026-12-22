@@ -15,6 +15,7 @@ from battleship.bots import (
     ParityBot,
     RandomBot,
     Tereshchenko_Bot,
+    Tereshchuk_Bot,
     Vedernikov_Bot,
 )
 from battleship.exporter import write_replay
@@ -33,6 +34,7 @@ BOTS = {
     "Kozhemyachenko_Bot": Kozhemyachenko_Bot,
     "Berdnikov_Bot": Berdnikov_Bot,
     "Vedernikov_Bot": Vedernikov_Bot,
+    "Tereshchuk_Bot": Tereshchuk_Bot,
 }
 
 # Bots the benchmark compares against. MyBot is the student's working copy, so it
@@ -48,6 +50,7 @@ STUDENT_BOTS = [
     "Kozhemyachenko_Bot",
     "Berdnikov_Bot",
     "Vedernikov_Bot",
+    "Tereshchuk_Bot",
 ]
 
 
