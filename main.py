@@ -5,6 +5,7 @@ import argparse
 import itertools
 
 from battleship.bots import (
+    Anikin_Bot,
     Belinskaya_Bot,
     Berdnikov_Bot,
     HuntBot,
@@ -43,6 +44,7 @@ BOTS = {
     "Ilyin_Bot": Ilyin_Bot,
     "Namdakov_Bot": Namdakov_Bot,
     "Vdovin_Bot": Vdovin_Bot,
+    "Anikin_Bot": Anikin_Bot,
 }
 
 # Bots the benchmark compares against. MyBot is the student's working copy, so it
@@ -63,6 +65,7 @@ STUDENT_BOTS = [
     "Ilyin_Bot",
     "Namdakov_Bot",
     "Vdovin_Bot",
+    "Anikin_Bot",
 ]
 
 
