@@ -13,6 +13,7 @@ from .vedernikov_bot import Vedernikov_Bot
 from .tereshchuk_bot import Tereshchuk_Bot
 from .rubtsova_bot import Rubtsova_Bot
 from .ilyin_bot import Ilyin_Bot
+from .namdakov_bot import Namdakov_Bot
 
 
 __all__ = [
@@ -31,4 +32,5 @@ __all__ = [
     "Tereshchuk_Bot",
     "Rubtsova_Bot",
     "Ilyin_Bot",
+    "Namdakov_Bot",
 ]
