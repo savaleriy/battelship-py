@@ -13,6 +13,7 @@ from battleship.bots import (
     MyBot,
     Napuda_Bot,
     ParityBot,
+    Rubtsova_Bot,
     RandomBot,
     Tereshchenko_Bot,
     Tereshchuk_Bot,
@@ -35,6 +36,7 @@ BOTS = {
     "Berdnikov_Bot": Berdnikov_Bot,
     "Vedernikov_Bot": Vedernikov_Bot,
     "Tereshchuk_Bot": Tereshchuk_Bot,
+    "Rubtsova_Bot": Rubtsova_Bot,
 }
 
 # Bots the benchmark compares against. MyBot is the student's working copy, so it
@@ -51,6 +53,7 @@ STUDENT_BOTS = [
     "Berdnikov_Bot",
     "Vedernikov_Bot",
     "Tereshchuk_Bot",
+    "Rubtsova_Bot",
 ]
 
 

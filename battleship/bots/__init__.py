@@ -11,6 +11,22 @@ from .kozhemyachenko_bot import Kozhemyachenko_Bot
 from .berdnikov_bot import Berdnikov_Bot
 from .vedernikov_bot import Vedernikov_Bot
 from .tereshchuk_bot import Tereshchuk_Bot
+from .rubtsova_bot import Rubtsova_Bot
 
 
-__all__ = ["HuntBot", "MyBot", "ParityBot", "RandomBot", "TestBot", "Litosov_Bot", "Tereshchenko_Bot", "Belinskaya_Bot", "Napuda_Bot", "Kozhemyachenko_Bot", "Berdnikov_Bot", "Vedernikov_Bot", "Tereshchuk_Bot"]
+__all__ = [
+    "HuntBot",
+    "MyBot",
+    "ParityBot",
+    "RandomBot",
+    "TestBot",
+    "Litosov_Bot",
+    "Tereshchenko_Bot",
+    "Belinskaya_Bot",
+    "Napuda_Bot",
+    "Kozhemyachenko_Bot",
+    "Berdnikov_Bot",
+    "Vedernikov_Bot",
+    "Tereshchuk_Bot",
+    "Rubtsova_Bot",
+]
