@@ -236,7 +236,7 @@ uv sync
 python3 main.py --tournament --games 100 --seed 42
 ```
 
-По умолчанию играют все боты из `STUDENT_BOTS` (сейчас семь): каждая пара — серия из `--games` партий. В конце печатается таблица:
+По умолчанию играют все боты из `STUDENT_BOTS` (сейчас четырнадцать): каждая пара — серия из `--games` партий. В конце печатается таблица:
 
 ```text
 place  bot                     wins  losses  avg shots  invalid
@@ -303,6 +303,13 @@ make data PYTHON=.venv/Scripts/python.exe
 | `Kozhemyachenko_Bot` | `kozhemyachenko_bot.py` | Кожемяченко Даниил |
 | `Berdnikov_Bot` | `berdnikov_bot.py` | Бердников Александр |
 | `Vedernikov_Bot` | `vedernikov_bot.py` | Ведерников Дмитрий |
+| `Tereshchuk_Bot` | `tereshchuk_bot.py` | Терещук Вячеслав |
+| `Rubtsova_Bot` | `rubtsova_bot.py` | Рубцова Анастасия |
+| `Ilyin_Bot` | `ilyin_bot.py` | Ильин Матвей |
+| `Namdakov_Bot` | `namdakov_bot.py` | Намдаков Аюша |
+| `Vdovin_Bot` | `vdovin_bot.py` | Вдовин Константин |
+| `Anikin_Bot` | `anikin_bot.py` | Аникин Егор |
+| `Tsydenova_Bot` | `tsydenova_bot.py` | Цыденова Адиса |
 
 Команда без `--opponent` сравнивает выбранного бота с тремя эталонными, с `--opponent` — играет одну серию с указанным ботом:
 
